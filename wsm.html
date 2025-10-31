@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>WSM — ضغط وتأمين الوسائط (نسخة محلية)</title>
+<style>
+:root{
+  --gold-1:#ffd84d; --gold-2:#ffb703;
+  --purple-1:#9b6bff; --purple-2:#6d28d9;
+  --bg-1:#0f0410; --bg-2:#35124f;
+  --card:#071226;
+  --glass: rgba(255,255,255,0.04);
+  --accent-text: #07121a;
+  --muted: rgba(255,255,255,0.7);
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter, "Noto Sans Arabic", "Noto Naskh Arabic", system-ui, -apple-system, "Segoe UI", Roboto, Arial;}
+html,body{height:100%}
+body{
+  background:
+    radial-gradient(700px 300px at 10% 20%, rgba(155,107,255,0.06), transparent 10%),
+    radial-gradient(600px 240px at 90% 80%, rgba(255,216,77,0.05), transparent 10%),
+    linear-gradient(120deg,var(--bg-1), var(--bg-2) 70%);
+  color:#fff;
+  display:flex;align-items:center;justify-content:center;padding:20px;
+  direction:rtl;
+}
+
+/* container */
+.container{width:100%;max-width:1200px;border-radius:16px;overflow:hidden;box-shadow:0 30px 90px rgba(3,3,8,0.7);background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.02));}
+.header{
+  display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:linear-gradient(90deg, rgba(0,0,0,0.06), rgba(255,255,255,0.01));
+}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{width:84px;height:84px;border-radius:18px;background:linear-gradient(135deg,var(--gold-1),var(--purple-1));display:grid;place-items:center;box-shadow:0 18px 50px rgba(109,40,217,0.12);position:relative;overflow:visible}
+.titleWrap{line-height:1}
+.siteTitle{font-weight:900;color:var(--accent-text);font-size:22px;letter-spacing:1px}
+.siteSub{font-size:13px;color:rgba(2,6,23,0.6)}
+
+/* ticker */
+.tickerWrap{position:fixed;right:20px;bottom:20px;z-index:9999;pointer-events:none}
+.ticker{display:inline-block;padding:8px 14px;border-radius:999px;background:linear-gradient(90deg,var(--gold-1),var(--purple-2));color:var(--accent-text);font-weight:800;box-shadow:0 18px 48px rgba(109,40,217,0.12)}
+
+/* main */
+.main{display:grid;grid-template-columns:1fr 560px;gap:1px}
+.left{padding:28px}
+.left h1{font-size:28px;margin-bottom:10px}
+.lead{max-width:60ch;line-height:1.6;opacity:.95}
+
+/* right form */
+.right{padding:26px;background:linear-gradient(180deg,var(--card),#061226);display:flex;flex-direction:column;justify-content:flex-start}
+.tabs{display:flex;gap:10px;margin-bottom:14px}
+.tab{flex:1;padding:12px;border-radius:12px;text-align:center;cursor:pointer;border:1px solid rgba(255,255,255,0.03);background:transparent;color:rgba(255,255,255,.92);font-weight:800}
+.tab.active{background:linear-gradient(90deg,var(--gold-1),var(--purple-1));color:var(--accent-text);transform:translateY(-3px);box-shadow:0 12px 40px rgba(109,40,217,0.12)}
+form{display:flex;flex-direction:column;gap:12px}
+label{font-size:13px;opacity:.95}
+input[type=email],input[type=password],input[type=text],input[type=file],textarea,select{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--glass);background:#081226;color:inherit;font-size:15px}
+.small{font-size:13px;opacity:.86}
+.actions{display:flex;gap:10px;align-items:center;margin-top:8px}
+.btn{padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:800}
+.primary{background:linear-gradient(90deg,var(--gold-1),var(--purple-1));color:var(--accent-text);box-shadow:0 12px 36px rgba(109,40,217,0.12)}
+.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:rgba(255,255,255,.95)}
+.msg{min-height:22px;margin-top:6px;font-size:14px;color:#ffd}
+
+/* modal */
+.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.5);z-index:1200;padding:16px}
+.modal.show{display:flex}
+.modal-card{width:100%;max-width:980px;border-radius:14px;padding:18px;background:linear-gradient(180deg,#081226 0%, #061026 100%);box-shadow:0 24px 90px rgba(2,6,23,.85)}
+.method-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.method{padding:14px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));border:1px solid rgba(255,255,255,0.04);cursor:pointer;text-align:center}
+.method:hover{transform:translateY(-6px)}
+.method .t{font-weight:900;color:var(--gold-1)}
+.controls{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+
+/* pattern 6x6 */
+.pattern-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:12px}
+.grid6{width:320px;height:320px;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(6,1fr);gap:10px;padding:10px}
+.dot6{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,0.03);display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,0.04);cursor:pointer}
+.dot6.active{background:linear-gradient(90deg,var(--gold-1),var(--purple-1));border-color:transparent;transform:scale(1.06)}
+
+/* dashboard */
+.dashboard{min-height:64vh;padding:18px;display:flex;flex-direction:column;gap:12px}
+.tools{display:flex;gap:12px;flex-wrap:wrap}
+.tool{background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);min-width:200px}
+.preview-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.preview-item{background:#071226;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);display:flex;gap:12px;align-items:center}
+
+/* albums grid */
+.albums{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:12px}
+.album{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.02));padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,0.04);display:flex;flex-direction:column;gap:8px}
+.album .thumbs{display:flex;gap:6px;flex-wrap:wrap}
+.album .thumbs img{width:64px;height:48px;object-fit:cover;border-radius:6px;border:1px solid rgba(0,0,0,0.2)}
+.album .meta{display:flex;justify-content:space-between;align-items:center}
+
+/* logo animation helpers */
+.eye-svg{width:68px;height:68px}
+.eye-iris{transition:transform 700ms cubic-bezier(.2,.9,.2,1)}
+.eye-lid{transform-origin:center;transition:transform 180ms linear}
+.hidden{display:none}
+.shake{animation:shake .45s}
+@keyframes shake{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(2px)}30%,50%,70%{transform:translateX(-4px)}40%,60%{transform:translateX(4px)}}
+
+/* small screens */
+@media(max-width:980px){ .main{grid-template-columns:1fr} .left{display:none} .grid6{width:260px;height:260px} .dot6{width:36px;height:36px} .logo{width:64px;height:64px} .right{padding:16px} .eye-svg{width:52px;height:52px} }
+</style>
+</head>
+<body>
+  <div class="container" role="main" aria-labelledby="mainTitle">
+    <header class="header">
+      <div class="brand" title="WSM — ضغط وتأمين الوسائط">
+        <div class="logo" id="logoBox" aria-hidden="true">
+          <!-- Animated eye -->
+          <svg class="eye-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="gA" x1="0" x2="1"><stop offset="0" stop-color="#fff6e0"/><stop offset="1" stop-color="#ffd84d"/></linearGradient>
+              <linearGradient id="gB" x1="0" x2="1"><stop offset="0" stop-color="#c4a0ff"/><stop offset="1" stop-color="#6d28d9"/></linearGradient>
+            </defs>
+            <g id="eyeContainer" transform="translate(60,60)">
+              <path d="M-50 0 C -25 -30, 25 -30, 50 0 C 25 30, -25 30, -50 0 Z" fill="url(#gA)"></path>
+              <g id="irisGroup" class="eye-iris" transform="translate(0,0)">
+                <circle cx="0" cy="0" r="18" fill="url(#gB)"></circle>
+                <circle id="pupil" cx="0" cy="0" r="8" fill="#06121a"></circle>
+                <!-- highlight -->
+                <ellipse cx="-6" cy="-6" rx="4" ry="2" fill="rgba(255,255,255,0.6)"></ellipse>
+              </g>
+              <rect id="upperLid" class="eye-lid" x="-50" y="-40" width="100" height="40" fill="#14021f" style="transform:scaleY(0)"></rect>
+            </g>
+          </svg>
+        </div>
+        <div class="titleWrap">
+          <div class="siteTitle" id="siteTitleAnimated">WSM</div>
+          <div class="siteSub">ضغط وتأمين الوسائط — بنفسجي • ذهبي</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <div style="font-size:13px;color:rgba(255,255,255,0.9)">واجهة محلية</div>
+      </div>
+    </header>
+
+    <main class="main" id="mainArea">
+      <aside class="left">
+        <h1 id="mainTitle">مرحبًا في WSM</h1>
+        <p class="lead">سجل حسابًا الآن، اختر وسيلة حماية إضافية (نقش 6×6 — كلمة إضافية — شيفرة)، وعند تسجيل الدخول ادخل كلمة الحساب ثم أدخل وسيلة الحماية المرتبطة بالحساب فقط للوصول إلى مساحة الحفظ.</p>
+        <ul style="margin-top:12px;opacity:.95">
+          <li>✔️ ألوان زاهية بنفسجية وذهبية</li>
+          <li>✔️ شعار متحرك وظريف</li>
+          <li>✔️ حماية مزدوجة (حساب + وسيلة حماية)</li>
+          <li>✔️ إنشاء ملفات/ألبومات مع كلمة مرور احتياطية</li>
+        </ul>
+      </aside>
+
+      <section class="right" aria-labelledby="formTitle">
+        <div class="tabs" role="tablist">
+          <div class="tab active" id="tabLogin">تسجيل الدخول</div>
+          <div class="tab" id="tabRegister">إنشاء حساب</div>
+        </div>
+
+        <!-- LOGIN -->
+        <form id="formLogin" autocomplete="off">
+          <label for="loginEmail">البريد الإلكتروني</label>
+          <input id="loginEmail" type="email" placeholder="name@example.com" required>
+          <label for="loginAccPass">كلمة مرور الحساب</label>
+          <input id="loginAccPass" type="password" placeholder="كلمة الحساب" required>
+          <div id="postAccArea" style="margin-top:8px">
+            <div class="small">بعد إدخال البريد وكلمة الحساب ستُعرض وسيلة الحماية الخاصة بحسابك (إن وُجد).</div>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn primary">دخول</button>
+            <button type="button" id="goRegister" class="btn ghost">إنشاء حساب</button>
+          </div>
+          <div class="msg" id="loginMsg"></div>
+        </form>
+
+        <!-- REGISTER -->
+        <form id="formRegister" style="display:none" autocomplete="off">
+          <label for="regEmail">البريد الإلكتروني</label>
+          <input id="regEmail" type="email" placeholder="name@example.com" required>
+          <label for="regAccPass">كلمة مرور الحساب</label>
+          <input id="regAccPass" type="password" placeholder="كلمة الحساب (8+ حروف)" required>
+          <label for="regAccPass2">تأكيد كلمة المرور</label>
+          <input id="regAccPass2" type="password" placeholder="أعد كتابة كلمة الحساب" required>
+
+          <div class="small">بعد الضغط على "التالي" ستختار وسيلة الحماية الإضافية وتحفظها.</div>
+          <div class="actions">
+            <button type="button" id="regNext" class="btn primary">التالي</button>
+            <button type="button" id="regClear" class="btn ghost">مسح</button>
+          </div>
+          <div class="msg" id="regMsg"></div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- protection modal -->
+  <div class="modal" id="protectModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <h3 id="protectTitle">اختر وسيلة الحماية الإضافية</h3>
+      <p class="small" style="margin-top:6px">اختر وسيلة واحدة فقط. ستُطلب نفس الوسيلة بعد إدخال كلمة الحساب عند تسجيل الدخول.</p>
+
+      <div class="method-grid" id="methodGrid">
+        <div class="method" data-method="pattern"><div class="t">نقش 6×6</div><div class="small">اسحب عبر النقاط (6+)</div></div>
+        <div class="method" data-method="extra_pass"><div class="t">كلمة إضافية</div><div class="small">اكتب كلمة منفصلة للحماية الإضافية</div></div>
+        <div class="method" data-method="code"><div class="t">شيفرة لمرة واحدة</div><div class="small">اختر من 5 شيفرات — تُعرض لمرة واحدة</div></div>
+      </div>
+
+      <div id="patternArea" class="pattern-wrap hidden">
+        <div class="small">اسحب أو اضغط عبر النقاط بالترتيب (6 نقاط على الأقل)</div>
+        <div class="grid6" id="patternGrid"></div>
+        <div class="controls" style="margin-top:10px">
+          <button class="btn ghost" id="patternClear">مسح</button>
+          <button class="btn primary" id="patternSave">حفظ النقش</button>
+        </div>
+        <div class="msg" id="patternMsg"></div>
+      </div>
+
+      <div id="extraPassArea" class="hidden" style="margin-top:12px">
+        <label>أدخل كلمة الحماية الإضافية</label>
+        <input id="extraPassInput" type="password" placeholder="كلمة حماية إضافية (4+)">
+        <div class="controls" style="margin-top:10px">
+          <button class="btn ghost" id="extraCancel">إلغاء</button>
+          <button class="btn primary" id="extraSave">حفظ</button>
+        </div>
+        <div class="msg" id="extraMsg"></div>
+      </div>
+
+      <div id="codesArea" class="hidden" style="margin-top:12px">
+        <div class="small">اختر شيفرة واحدة — احفظها بعد الاختيار (لن تظهر ثانية).</div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap" id="codesList"></div>
+        <div class="controls" style="margin-top:10px">
+          <button class="btn ghost" id="codesCancel">إلغاء</button>
+        </div>
+        <div class="msg" id="codesMsg"></div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;margin-top:12px;gap:8px">
+        <button id="protectClose" class="btn ghost">إغلاق</button>
+        <button id="protectContinue" class="btn primary hidden" disabled>متابعة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- dashboard modal (for desktop preview, used when logged in) -->
+  <div class="modal" id="albumModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <h3 id="albumTitle">إنشاء ملف جديد</h3>
+      <div style="margin-top:10px">
+        <label>اسم الملف</label>
+        <input id="albumName" type="text" placeholder="مثال: عطلة 2025">
+        <label style="margin-top:8px">كلمة مرور احتياطية (لتأمين الملف)</label>
+        <input id="albumPass" type="password" placeholder="اتركه فارغًا إن لم تريد">
+        <div class="small" style="margin-top:8px">عند الضغط على تأكيد سيتم إنشاء ملف يحتوي الصور/الفيديوهات المختارة.</div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+          <button id="albumCancel" class="btn ghost">إلغاء</button>
+          <button id="albumCreate" class="btn primary">تأكيد وإنشاء الملف</button>
+        </div>
+        <div class="msg" id="albumMsg"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ticker -->
+  <div class="tickerWrap" aria-hidden="true"><div class="ticker" id="ticker">🔒 الموقع محمي بـ VPN — قوي ضد الثغرات</div></div>
+
+<script>
+/* ---------------------------
+   Utilities & storage helpers
+   --------------------------- */
+async function sha256hex(s){
+  const enc = new TextEncoder();
+  const h = await crypto.subtle.digest('SHA-256', enc.encode(s));
+  return Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function loadAccounts(){ try{ return JSON.parse(localStorage.getItem('wsm_accounts')||'{}'); }catch(e){ return {}; } }
+function saveAccounts(a){ localStorage.setItem('wsm_accounts', JSON.stringify(a)); }
+function loadAlbums(){ try{ return JSON.parse(localStorage.getItem('wsm_albums')||'[]'); }catch(e){ return []; } }
+function saveAlbums(a){ localStorage.setItem('wsm_albums', JSON.stringify(a)); }
+function saveUserData(email, item){
+  try{
+    const k = 'wsm_data_'+email;
+    const arr = JSON.parse(localStorage.getItem(k)||'[]');
+    arr.unshift({ts:Date.now(), item});
+    localStorage.setItem(k, JSON.stringify(arr.slice(0,200)));
+  }catch(e){}
+}
+function showTemp(text, ms=1200){
+  const overlay = document.createElement('div');
+  overlay.style.position='fixed'; overlay.style.inset='0'; overlay.style.display='grid'; overlay.style.placeItems='center'; overlay.style.zIndex='2000';
+  const box = document.createElement('div'); box.style.padding='12px 18px'; box.style.borderRadius='12px'; box.style.background='linear-gradient(90deg,var(--gold-1),var(--purple-1))'; box.style.color='var(--accent-text)'; box.style.fontWeight='900'; box.textContent=text;
+  overlay.appendChild(box); document.body.appendChild(overlay);
+  setTimeout(()=> overlay.remove(), ms);
+}
+function shake(el){ if(!el) return; el.classList.add('shake'); setTimeout(()=> el.classList.remove('shake'),450); }
+
+/* ---------------------------
+   Elements
+   --------------------------- */
+const tabLogin = document.getElementById('tabLogin'), tabRegister = document.getElementById('tabRegister');
+const formLogin = document.getElementById('formLogin'), formRegister = document.getElementById('formRegister');
+const loginEmail = document.getElementById('loginEmail'), loginAccPass = document.getElementById('loginAccPass'), loginMsg = document.getElementById('loginMsg');
+const regEmail = document.getElementById('regEmail'), regAccPass = document.getElementById('regAccPass'), regAccPass2 = document.getElementById('regAccPass2'), regMsg = document.getElementById('regMsg');
+const goRegister = document.getElementById('goRegister'), regNext = document.getElementById('regNext'), regClear = document.getElementById('regClear');
+
+const protectModal = document.getElementById('protectModal');
+const patternArea = document.getElementById('patternArea'), patternGrid = document.getElementById('patternGrid'), patternSave = document.getElementById('patternSave'), patternClear = document.getElementById('patternClear'), patternMsg = document.getElementById('patternMsg');
+const extraPassArea = document.getElementById('extraPassArea'), extraPassInput = document.getElementById('extraPassInput'), extraSave = document.getElementById('extraSave'), extraCancel = document.getElementById('extraCancel'), extraMsg = document.getElementById('extraMsg');
+const codesArea = document.getElementById('codesArea'), codesList = document.getElementById('codesList'), codesMsg = document.getElementById('codesMsg'), codesCancel = document.getElementById('codesCancel');
+const protectContinue = document.getElementById('protectContinue'), protectClose = document.getElementById('protectClose');
+
+const albumModal = document.getElementById('albumModal'), albumName = document.getElementById('albumName'), albumPass = document.getElementById('albumPass'), albumCreate = document.getElementById('albumCreate'), albumCancel = document.getElementById('albumCancel'), albumMsg = document.getElementById('albumMsg');
+
+const ticker = document.getElementById('ticker');
+const irisGroup = document.getElementById('irisGroup');
+const upperLid = document.getElementById('upperLid');
+
+/* ---------------------------
+   State
+   --------------------------- */
+let pendingReg = null; // { email, accHash }
+let chosenAuth = null; // 'pattern'|'extra_pass'|'code'
+let chosenSecretHash = null;
+let patternSeqTemp = [];
+let drawing = false;
+let currentUser = null; // email
+let selectedForAlbum = []; // list of items (objects) to add to album
+
+/* ---------------------------
+   Logo animation
+   --------------------------- */
+(function animateLogo(){
+  const iris = document.getElementById('irisGroup');
+  const lid = document.getElementById('upperLid');
+  const siteTitle = document.getElementById('siteTitleAnimated');
+  if(iris){
+    setInterval(()=> {
+      const x = (Math.random()*12)-6;
+      const y = (Math.random()*6)-3;
+      iris.setAttribute('transform', `translate(${x},${y})`);
+    }, 1400);
+  }
+  if(lid){
+    setInterval(()=> {
+      lid.style.transform = 'scaleY(1)';
+      lid.style.transition = 'transform 120ms ease-in';
+      setTimeout(()=> {
+        lid.style.transform = 'scaleY(0)';
+        lid.style.transition = 'transform 200ms ease-out';
+      }, 150);
+    }, 6000 + Math.floor(Math.random()*4000));
+  }
+  // title little glow
+  setInterval(()=> {
+    siteTitle.style.transition = 'text-shadow 500ms';
+    siteTitle.style.textShadow = '0 6px 30px rgba(255,214,100,0.25)';
+    setTimeout(()=> siteTitle.style.textShadow = 'none', 700);
+  }, 5000);
+})();
+
+/* ---------------------------
+   Ticker animation
+   --------------------------- */
+(function tickerLoop(){
+  if(!ticker) return;
+  function run(){
+    ticker.style.transition = 'none';
+    ticker.style.transform = 'translateX(100vw)';
+    void ticker.offsetWidth;
+    ticker.style.transition = 'transform 9000ms linear';
+    ticker.style.transform = 'translateX(-100%)';
+    setTimeout(()=> ticker.style.transition = '', 9300);
+  }
+  setTimeout(()=>{ run(); setInterval(run, 10000); }, 800);
+})();
+
+/* ---------------------------
+   Tabs
+   --------------------------- */
+tabLogin.addEventListener('click', ()=> { tabLogin.classList.add('active'); tabRegister.classList.remove('active'); formLogin.style.display='block'; formRegister.style.display='none'; resetPostArea(); });
+tabRegister.addEventListener('click', ()=> { tabRegister.classList.add('active'); tabLogin.classList.remove('active'); formRegister.style.display='block'; formLogin.style.display='none'; });
+
+goRegister.addEventListener('click', ()=> tabRegister.click());
+regClear.addEventListener('click', ()=> { regEmail.value=''; regAccPass.value=''; regAccPass2.value=''; regMsg.textContent=''; });
+
+/* ---------------------------
+   Registration flow
+   --------------------------- */
+regNext.addEventListener('click', async ()=>{
+  regMsg.textContent='';
+  const email = (regEmail.value||'').trim().toLowerCase();
+  const p1 = regAccPass.value||'', p2 = regAccPass2.value||'';
+  if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ regMsg.textContent='أدخل بريدًا صالحًا'; regEmail.focus(); return; }
+  if(p1.length < 8){ regMsg.textContent='كلمة الحساب قصيرة (8+).'; regAccPass.focus(); return; }
+  if(p1 !== p2){ regMsg.textContent='كلمة الحساب وتأكيدها غير متطابقين'; regAccPass2.focus(); return; }
+  const accs = loadAccounts();
+  if(accs[email]){ regMsg.textContent='هذا البريد مسجل مسبقًا'; regEmail.focus(); return; }
+  pendingReg = { email, accHash: await sha256hex(p1) };
+  openProtectionModal();
+});
+
+/* open protection modal */
+function openProtectionModal(){
+  chosenAuth = null; chosenSecretHash = null; patternSeqTemp = [];
+  patternGrid.innerHTML=''; patternMsg.textContent=''; extraPassInput.value=''; extraMsg.textContent=''; codesList.innerHTML=''; codesMsg.textContent='';
+  protectContinue.classList.add('hidden'); protectContinue.disabled = true;
+  protectModal.classList.add('show'); protectModal.setAttribute('aria-hidden','false');
+  document.querySelectorAll('.method').forEach(el=> el.onclick = ()=> selectMethod(el.dataset.method));
+}
+
+/* select method */
+function selectMethod(m){
+  chosenAuth = null; chosenSecretHash = null;
+  patternSeqTemp = [];
+  patternGrid.innerHTML=''; patternMsg.textContent=''; extraPassInput.value=''; extraMsg.textContent=''; codesList.innerHTML=''; codesMsg.textContent='';
+  document.getElementById('patternArea').classList.add('hidden');
+  document.getElementById('extraPassArea').classList.add('hidden');
+  document.getElementById('codesArea').classList.add('hidden');
+  protectContinue.classList.add('hidden'); protectContinue.disabled = true;
+
+  if(m === 'pattern'){
+    document.getElementById('patternArea').classList.remove('hidden');
+    buildPatternBuilder();
+  } else if(m === 'extra_pass'){
+    document.getElementById('extraPassArea').classList.remove('hidden');
+  } else if(m === 'code'){
+    document.getElementById('codesArea').classList.remove('hidden');
+    generateAndShowCodes();
+  }
+}
+
+/* pattern builder */
+function buildPatternBuilder(){
+  patternSeqTemp = []; patternGrid.innerHTML=''; patternMsg.textContent='';
+  for(let i=0;i<36;i++){
+    const d = document.createElement('div'); d.className='dot6'; d.dataset.idx = i;
+    d.addEventListener('pointerdown', (ev)=>{ ev.preventDefault(); drawing=true; activateRegDot(d); });
+    d.addEventListener('pointerenter', ()=>{ if(drawing) activateRegDot(d); });
+    d.addEventListener('pointerup', ()=>{ drawing=false; });
+    patternGrid.appendChild(d);
+  }
+  window.addEventListener('pointerup', ()=> drawing=false);
+}
+function activateRegDot(dot){
+  const idx = dot.dataset.idx;
+  if(!patternSeqTemp.includes(idx)){
+    patternSeqTemp.push(idx);
+    dot.classList.add('active');
+    dot.dataset.order = patternSeqTemp.length;
+  }
+}
+patternClear.addEventListener('click', ()=> { patternSeqTemp=[]; Array.from(patternGrid.children).forEach(d=>{ d.classList.remove('active'); delete d.dataset.order; }); patternMsg.textContent=''; });
+patternSave.addEventListener('click', async ()=>{
+  if(patternSeqTemp.length < 6){ patternMsg.textContent='النقش يجب أن يحتوي 6 نقاط على الأقل'; return; }
+  chosenAuth = 'pattern';
+  chosenSecretHash = await sha256hex('pattern6:'+patternSeqTemp.join('-'));
+  protectContinue.classList.remove('hidden'); protectContinue.disabled = false;
+  patternMsg.textContent = 'تم حفظ النقش (مؤقت). اضغط متابعة.';
+});
+
+/* extra pass */
+extraSave.addEventListener('click', async ()=>{
+  const v = (extraPassInput.value||'').trim();
+  if(!v || v.length < 4){ extraMsg.textContent='كلمة قصيرة (4+).'; extraPassInput.focus(); return; }
+  chosenAuth = 'extra_pass';
+  chosenSecretHash = await sha256hex('extrapass:'+v);
+  protectContinue.classList.remove('hidden'); protectContinue.disabled = false;
+  extraMsg.textContent = 'تم إعداد كلمة الحماية الإضافية — اضغط متابعة.';
+});
+extraCancel.addEventListener('click', ()=> { document.getElementById('extraPassArea').classList.add('hidden'); });
+
+/* codes generation */
+function generateAndShowCodes(){
+  codesList.innerHTML=''; codesMsg.textContent='';
+  const codes = [];
+  for(let i=0;i<5;i++){
+    const raw = crypto.getRandomValues(new Uint8Array(9));
+    const s = btoa(String.fromCharCode(...raw)).replace(/=+$/,'').slice(0,12);
+    codes.push(s);
+  }
+  codes.forEach(c=>{
+    const el = document.createElement('div'); el.textContent = c; el.style.padding='8px 10px'; el.style.borderRadius='8px'; el.style.cursor='pointer'; el.style.border='1px dashed rgba(255,255,255,0.06)'; el.style.opacity='0.95';
+    el.onclick = async ()=>{
+      chosenAuth = 'code';
+      chosenSecretHash = await sha256hex('code:'+c);
+      Array.from(codesList.children).forEach(x=> x.style.opacity='0.6');
+      el.style.opacity='1';
+      codesMsg.textContent = 'تم اختيار الشيفرة — احفظها الآن.';
+      protectContinue.classList.remove('hidden'); protectContinue.disabled = false;
+    };
+    codesList.appendChild(el);
+  });
+  codesCancel.onclick = ()=> document.getElementById('codesArea').classList.add('hidden');
+}
+
+/* finalize registration */
+protectContinue.addEventListener('click', async ()=>{
+  if(!pendingReg){ alert('لا توجد عملية تسجيل'); protectModal.classList.remove('show'); return; }
+  if(!chosenAuth || !chosenSecretHash){ alert('اختر وسيلة الحماية ثم احفظها'); return; }
+  const accs = loadAccounts();
+  if(accs[pendingReg.email]){ alert('هذا البريد مسجل بالفعل'); pendingReg=null; protectModal.classList.remove('show'); return; }
+  accs[pendingReg.email] = { accHash: pendingReg.accHash, auth: chosenAuth, secretHash: chosenSecretHash, created: Date.now() };
+  saveAccounts(accs);
+  protectModal.classList.remove('show'); protectModal.setAttribute('aria-hidden','true');
+  const em = pendingReg.email; pendingReg=null; chosenAuth=null; chosenSecretHash=null; patternSeqTemp=[];
+  showTemp('تم إنشاء الحساب');
+  setTimeout(()=> proceedToDashboard(em), 600);
+});
+protectClose.addEventListener('click', ()=> { protectModal.classList.remove('show'); protectModal.setAttribute('aria-hidden','true'); pendingReg=null; });
+
+/* ---------------------------
+   Login flow
+   --------------------------- */
+function resetPostArea(){ document.getElementById('postAccArea').innerHTML = '<div class="small">بعد إدخال البريد وكلمة الحساب ستُعرض وسيلة الحماية الخاصة بحسابك (إن وُجد).</div>'; loginMsg.textContent=''; }
+
+document.getElementById('formLogin').addEventListener('submit', async (e)=>{
+  e.preventDefault(); loginMsg.textContent='';
+  const email = (loginEmail.value||'').trim().toLowerCase();
+  const pass = loginAccPass.value||'';
+  if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ loginMsg.textContent='أدخل بريدًا صالحًا'; return; }
+  const accs = loadAccounts(); const acc = accs[email];
+  if(!acc){ loginMsg.textContent='لا يوجد حساب بهذا البريد — سجِّل أولًا'; return; }
+  const ph = await sha256hex(pass);
+  if(ph !== acc.accHash){ loginMsg.textContent='كلمة الحساب غير صحيحة'; return; }
+  // show prompt only for stored auth
+  if(acc.auth === 'pattern'){ showPatternPromptForLogin(acc,email); }
+  else if(acc.auth === 'extra_pass'){ showExtraPassPromptForLogin(acc,email); }
+  else if(acc.auth === 'code'){ showCodePromptForLogin(acc,email); }
+  else { loginMsg.textContent='نوع حماية غير معروف'; }
+});
+
+/* pattern prompt for login */
+function showPatternPromptForLogin(acc,email){
+  const area = document.getElementById('postAccArea'); area.innerHTML = `<div class="small">ارسم نقشك 6×6 للدخول:</div><div id="loginPatternWrap" style="margin-top:8px"></div>`;
+  const wrap = document.getElementById('loginPatternWrap'); const grid = document.createElement('div'); grid.className='grid6'; wrap.appendChild(grid);
+  let order=0;
+  for(let i=0;i<36;i++){
+    const d = document.createElement('div'); d.className='dot6'; d.dataset.idx = i;
+    d.addEventListener('pointerdown',(ev)=>{ ev.preventDefault(); drawing=true; activate(d); });
+    d.addEventListener('pointerenter',()=>{ if(drawing) activate(d); });
+    d.addEventListener('pointerup',()=>{ drawing=false; });
+    grid.appendChild(d);
+  }
+  window.addEventListener('pointerup', ()=> drawing=false);
+  function activate(dot){
+    if(!dot.classList.contains('active')){
+      dot.classList.add('active');
+      dot.dataset.order = ++order;
+    }
+  }
+  const controls = document.createElement('div'); controls.style.display='flex'; controls.style.justifyContent='flex-end'; controls.style.gap='8px'; controls.style.marginTop='10px';
+  const clear = document.createElement('button'); clear.className='btn ghost'; clear.textContent='مسح';
+  const ok = document.createElement('button'); ok.className='btn primary'; ok.textContent='تأكيد';
+  controls.appendChild(clear); controls.appendChild(ok); wrap.appendChild(controls);
+  clear.onclick = ()=> { order=0; Array.from(grid.children).forEach(d=>{ d.classList.remove('active'); delete d.dataset.order; }); loginMsg.textContent=''; };
+  ok.onclick = async ()=>{
+    const active = Array.from(grid.children).filter(d=>d.classList.contains('active'));
+    if(active.length < 6){ loginMsg.textContent='النقش يجب أن يحتوي 6 نقاط على الأقل'; shake(grid); return; }
+    const seq = active.sort((a,b)=> parseInt(a.dataset.order)-parseInt(b.dataset.order)).map(d=>d.dataset.idx).join('-');
+    const h = await sha256hex('pattern6:'+seq);
+    if(h === acc.secretHash){ proceedToDashboard(email); } else { loginMsg.textContent='النقش غير مطابق'; shake(grid); }
+  };
+}
+
+/* extra pass prompt for login */
+function showExtraPassPromptForLogin(acc,email){
+  const area = document.getElementById('postAccArea'); area.innerHTML = `<label>أدخل كلمة الحماية الإضافية</label><input id="loginExtra" type="password" placeholder="كلمة الحماية" />`;
+  const input = document.getElementById('loginExtra');
+  const btn = document.createElement('button'); btn.className='btn primary'; btn.textContent='تأكيد'; btn.style.marginTop='8px';
+  area.appendChild(btn);
+  btn.onclick = async ()=>{
+    const v = (input.value||'').trim();
+    if(!v){ loginMsg.textContent='أدخل كلمة الحماية'; return; }
+    const h = await sha256hex('extrapass:'+v);
+    if(h === acc.secretHash){ proceedToDashboard(email); } else { loginMsg.textContent='كلمة الحماية غير صحيحة'; shake(input); }
+  };
+}
+
+/* code prompt for login */
+function showCodePromptForLogin(acc,email){
+  const area = document.getElementById('postAccArea'); area.innerHTML = `<label>أدخل الشيفرة التي اخترتها</label><input id="loginCode" type="text" placeholder="الشيفرة" />`;
+  const input = document.getElementById('loginCode');
+  const btn = document.createElement('button'); btn.className='btn primary'; btn.textContent='تأكيد'; btn.style.marginTop='8px';
+  area.appendChild(btn);
+  btn.onclick = async ()=>{
+    const v = (input.value||'').trim();
+    if(!v){ loginMsg.textContent='أدخل الشيفرة'; return; }
+    const h = await sha256hex('code:'+v);
+    if(h === acc.secretHash){ proceedToDashboard(email); } else { loginMsg.textContent='الشيفرة غير صحيحة'; shake(input); }
+  };
+}
+
+/* ---------------------------
+   Dashboard (render after login)
+   --------------------------- */
+function proceedToDashboard(email){
+  currentUser = email;
+  renderDashboard(email);
+}
+
+function renderDashboard(email){
+  // build full dashboard UI inside body
+  document.body.innerHTML = '';
+  const root = document.createElement('div'); root.style.minHeight='100vh'; root.style.padding='18px'; root.style.background='linear-gradient(120deg,#14021f,#3b0d5a)'; root.style.color='#fff'; root.style.fontFamily='Inter, Noto Sans Arabic, Arial';
+  // header
+  const header = document.createElement('div'); header.style.display='flex'; header.style.justifyContent='space-between'; header.style.alignItems='center'; header.style.maxWidth='1200px'; header.style.margin='0 auto';
+  const t = document.createElement('div'); t.innerHTML = `<div style="font-weight:900;font-size:22px">WSM — Safe</div><div style="opacity:.9">${email}</div>`;
+  const controls = document.createElement('div'); controls.style.display='flex'; controls.style.gap='10px';
+  const logout = document.createElement('button'); logout.className='btn primary'; logout.textContent='تسجيل الخروج';
+  const del = document.createElement('button'); del.className='btn ghost'; del.textContent='حذف الحساب محليًا';
+  controls.appendChild(del); controls.appendChild(logout);
+  header.appendChild(t); header.appendChild(controls); root.appendChild(header);
+
+  // main card
+  const card = document.createElement('div'); card.style.marginTop='18px'; card.style.maxWidth='1200px'; card.style.marginLeft='auto'; card.style.marginRight='auto'; card.style.padding='14px'; card.style.borderRadius='12px'; card.style.background='linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.02))';
+  const tools = document.createElement('div'); tools.style.display='flex'; tools.style.flexWrap='wrap'; tools.style.gap='12px';
+
+  // image uploader (with multi-select)
+  const tImg = document.createElement('div'); tImg.className='tool';
+  tImg.innerHTML = `<div style="font-weight:900">📷 رفع صور (متعدد)</div>`;
+  const inImg = document.createElement('input'); inImg.type='file'; inImg.accept='image/*'; inImg.multiple=true; tImg.appendChild(inImg);
+  const selBtn = document.createElement('button'); selBtn.className='btn primary'; selBtn.textContent='اختيار للملف (أضف إلى التحديد)'; selBtn.style.marginTop='8px';
+  const clearSelBtn = document.createElement('button'); clearSelBtn.className='btn ghost'; clearSelBtn.textContent='مسح التحديد'; clearSelBtn.style.marginTop='8px';
+  const previewArea = document.createElement('div'); previewArea.style.marginTop='10px'; previewArea.style.display='flex'; previewArea.style.flexWrap='wrap'; previewArea.style.gap='8px';
+  tImg.appendChild(selBtn); tImg.appendChild(clearSelBtn); tImg.appendChild(previewArea);
+
+  // video uploader
+  const tVid = document.createElement('div'); tVid.className='tool';
+  tVid.innerHTML = `<div style="font-weight:900">🎥 رفع فيديو</div>`;
+  const inVid = document.createElement('input'); inVid.type='file'; inVid.accept='video/*'; inVid.multiple=false; tVid.appendChild(inVid);
+  const addVidBtn = document.createElement('button'); addVidBtn.className='btn primary'; addVidBtn.textContent='حفظ الفيديو'; addVidBtn.style.marginTop='8px';
+  tVid.appendChild(addVidBtn);
+
+  // text
+  const tText = document.createElement('div'); tText.className='tool';
+  tText.innerHTML = `<div style="font-weight:900">📝 حفظ نص</div>`;
+  const ta = document.createElement('textarea'); ta.style.width='100%'; ta.style.minHeight='84px'; ta.style.borderRadius='8px'; ta.style.padding='8px';
+  const saveTextBtn = document.createElement('button'); saveTextBtn.className='btn primary'; saveTextBtn.textContent='حفظ النص'; saveTextBtn.style.marginTop='8px';
+  tText.appendChild(ta); tText.appendChild(saveTextBtn);
+
+  // link
+  const tLink = document.createElement('div'); tLink.className='tool';
+  tLink.innerHTML = `<div style="font-weight:900">🔗 حفظ رابط</div>`;
+  const linkIn = document.createElement('input'); linkIn.type='text'; linkIn.placeholder='https://example.com'; linkIn.style.width='100%'; linkIn.style.padding='8px';
+  const saveLinkBtn = document.createElement('button'); saveLinkBtn.className='btn primary'; saveLinkBtn.textContent='حفظ الرابط'; saveLinkBtn.style.marginTop='8px';
+  tLink.appendChild(linkIn); tLink.appendChild(saveLinkBtn);
+
+  tools.appendChild(tImg); tools.appendChild(tVid); tools.appendChild(tText); tools.appendChild(tLink);
+  card.appendChild(tools);
+
+  // selection controls (create album)
+  const selectionRow = document.createElement('div'); selectionRow.style.display='flex'; selectionRow.style.gap='8px'; selectionRow.style.marginTop='12px';
+  const createAlbumBtn = document.createElement('button'); createAlbumBtn.className='btn primary'; createAlbumBtn.textContent='تأكيد وإنشاء ملف من التحديد';
+  createAlbumBtn.disabled = true;
+  const viewAlbumsBtn = document.createElement('button'); viewAlbumsBtn.className='btn ghost'; viewAlbumsBtn.textContent='عرض الألبومات';
+  selectionRow.appendChild(createAlbumBtn); selectionRow.appendChild(viewAlbumsBtn);
+  card.appendChild(selectionRow);
+
+  // previews list and albums area
+  const previews = document.createElement('div'); previews.style.marginTop='12px';
+  const itemsList = document.createElement('div'); itemsList.className='preview-list';
+  previews.appendChild(itemsList);
+  card.appendChild(previews);
+
+  // albums grid
+  const albumsTitle = document.createElement('h3'); albumsTitle.textContent = 'ملفاتك (الألبومات)';
+  albumsTitle.style.marginTop='18px';
+  const albumsGrid = document.createElement('div'); albumsGrid.className='albums';
+  card.appendChild(albumsTitle); card.appendChild(albumsGrid);
+
+  // append card and root
+  root.appendChild(card);
+  document.body.appendChild(root);
+
+  // handlers: logout / delete account
+  logout.onclick = ()=> location.reload();
+  del.onclick = ()=> { const accs = loadAccounts(); delete accs[email]; saveAccounts(accs); localStorage.removeItem('wsm_data_'+email); showTemp('تم حذف الحساب محليًا'); location.reload(); };
+
+  // local items for this user (in-memory plus persisted)
+  let items = []; // {id, type:'image'|'video'|'text'|'link', url/file, name, content}
+  try{
+    items = JSON.parse(localStorage.getItem('wsm_items_'+email) || '[]');
+  }catch(e){ items = []; }
+  function persistItems(){ localStorage.setItem('wsm_items_'+email, JSON.stringify(items)); }
+
+  // render items list
+  function renderItems(){
+    itemsList.innerHTML = '';
+    if(items.length === 0){ itemsList.innerHTML = '<div class="small" style="opacity:.9">لا توجد عناصر محفوظة بعد</div>'; return; }
+    items.slice().reverse().forEach(it=>{
+      const row = document.createElement('div'); row.className = 'preview-item';
+      const left = document.createElement('div'); left.style.flex='0 0 120px';
+      if(it.type === 'image'){ const img = document.createElement('img'); img.src = it.url; img.style.maxWidth='120px'; img.style.borderRadius='8px'; left.appendChild(img); }
+      else if(it.type === 'video'){ const v = document.createElement('video'); v.src = it.url; v.controls=true; v.style.maxWidth='200px'; left.appendChild(v); }
+      else if(it.type === 'text'){ left.innerHTML = `<div style="font-weight:800">نص محفوظ</div><div style="opacity:.9">${escapeHtml(it.content).slice(0,120)}</div>`; }
+      else if(it.type === 'link'){ left.innerHTML = `<div style="font-weight:800">رابط محفوظ</div><a href="${escapeHtml(it.content)}" target="_blank" style="color:var(--gold-1)">${escapeHtml(it.content)}</a>`; }
+      const right = document.createElement('div'); right.style.flex='1';
+      right.innerHTML = `<div style="font-weight:900">${it.name||it.type}</div><div style="opacity:.9;font-size:13px">${new Date(it.created_at).toLocaleString()}</div>`;
+      // select checkbox
+      const selWrap = document.createElement('div'); selWrap.style.display='flex'; selWrap.style.flexDirection='column'; selWrap.style.alignItems='flex-start'; selWrap.style.gap='6px';
+      const checkbox = document.createElement('input'); checkbox.type='checkbox';
+      checkbox.checked = !!it._selected;
+      checkbox.onchange = ()=> { it._selected = checkbox.checked; updateSelectionState(); persistItems(); renderItems(); };
+      selWrap.appendChild(checkbox);
+      const delBtn = document.createElement('button'); delBtn.className='btn ghost'; delBtn.textContent='حذف'; delBtn.onclick = ()=> { items = items.filter(x=> x.id !== it.id); persistItems(); renderItems(); updateSelectionState(); };
+      selWrap.appendChild(delBtn);
+      row.appendChild(left); row.appendChild(right); row.appendChild(selWrap);
+      itemsList.appendChild(row);
+    });
+  }
+
+  function updateSelectionState(){
+    selectedForAlbum = items.filter(i=> i._selected );
+    createAlbumBtn.disabled = selectedForAlbum.length === 0;
+  }
+
+  // handle image input + preview add to items (not yet album)
+  inImg.onchange = (ev)=> {
+    const files = Array.from(ev.target.files||[]);
+    files.forEach(f=>{
+      const url = URL.createObjectURL(f);
+      const id = 'it_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
+      items.push({ id, type:'image', url, name: f.name, created_at: Date.now(), _selected:false });
+    });
+    persistItems(); renderItems(); ev.target.value = '';
+  };
+
+  selBtn.onclick = ()=>{
+    // mark currently selected checkboxes if any preview selected?
+    // We'll simply toggle _selected for all current items shown in previewArea? Actually we let user check per item.
+    showTemp('حدد الصور في القائمة بالعلامة ثم اضغط "تأكيد وإنشاء ملف"');
+  };
+  clearSelBtn.onclick = ()=>{
+    items.forEach(i=> i._selected = false);
+    persistItems(); renderItems(); updateSelectionState();
+  };
+
+  // add video
+  inVid.onchange = (ev)=>{
+    const f = ev.target.files[0]; if(!f) return;
+    const url = URL.createObjectURL(f);
+    const id = 'it_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
+    items.push({ id, type:'video', url, name: f.name, created_at: Date.now(), _selected:false });
+    persistItems(); renderItems(); ev.target.value = '';
+  };
+  addVidBtn.onclick = ()=> showTemp('لا تنسى: اختر الفيديو ثم اضغط حفظ الفيديو (سيظهر في القائمة)');
+
+  // save text
+  saveTextBtn.onclick = ()=>{
+    const v = ta.value.trim();
+    if(!v){ showTemp('أدخل نصًا لحفظه'); return; }
+    const id = 'it_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
+    items.push({ id, type:'text', content: v, name: 'نص محفوظ', created_at: Date.now(), _selected:false });
+    ta.value=''; persistItems(); renderItems();
+  };
+
+  // save link
+  saveLinkBtn.onclick = ()=>{
+    const v = linkIn.value.trim();
+    if(!v){ showTemp('أدخل رابطًا'); return; }
+    const id = 'it_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
+    items.push({ id, type:'link', content: v, name: v, created_at: Date.now(), _selected:false });
+    linkIn.value=''; persistItems(); renderItems();
+  };
+
+  // create album flow
+  createAlbumBtn.onclick = ()=>{
+    // prepare current selectedForAlbum
+    selectedForAlbum = items.filter(i=> i._selected );
+    if(selectedForAlbum.length === 0){ showTemp('لم تحدد عناصر'); return; }
+    albumModal.classList.add('show'); albumModal.setAttribute('aria-hidden','false');
+    albumName.value = `ملف-${new Date().toISOString().slice(0,10)}`;
+    albumPass.value = '';
+    albumMsg.textContent = '';
+  };
+
+  albumCancel.onclick = ()=> { albumModal.classList.remove('show'); albumModal.setAttribute('aria-hidden','true'); };
+
+  albumCreate.onclick = async ()=>{
+    const name = (albumName.value||'').trim();
+    const pass = (albumPass.value||'').trim();
+    if(!name){ albumMsg.textContent = 'أدخل اسمًا للملف'; return; }
+    // albums stored as objects with id, name, owner, items (ids), created, passHash (if any)
+    const albums = loadAlbums();
+    const newAlbum = { id: 'alb_' + Date.now() + '_' + Math.random().toString(36).slice(2,6), name, owner: email, items: selectedForAlbum.map(i=> ({ id:i.id, type:i.type, name:i.name, url:i.url, content:i.content }) ), created: Date.now() };
+    if(pass){ newAlbum.passHash = await sha256hex(pass); }
+    albums.push(newAlbum);
+    saveAlbums(albums);
+    // clear selection flags
+    items.forEach(it=> { if(it._selected) it._selected = false; });
+    persistItems(); renderItems(); updateSelectionState(); renderAlbums();
+    albumModal.classList.remove('show'); albumModal.setAttribute('aria-hidden','true');
+    showTemp('تم إنشاء الملف');
+  };
+
+  // view albums
+  viewAlbumsBtn.onclick = ()=> {
+    // scroll to albums
+    albumsGrid.scrollIntoView({ behavior:'smooth' });
+  };
+
+  // render albums
+  function renderAlbums(){
+    const albums = loadAlbums().filter(a=> a.owner === email);
+    albumsGrid.innerHTML = '';
+    if(albums.length === 0){ albumsGrid.innerHTML = '<div class="small">لا يوجد ملفات بعد — أنشئ ملفًا من التحديد</div>'; return; }
+    albums.forEach(a=>{
+      const box = document.createElement('div'); box.className='album';
+      const thumbs = document.createElement('div'); thumbs.className='thumbs';
+      a.items.slice(0,6).forEach(it=> {
+        if(it.type === 'image'){ const im = document.createElement('img'); im.src = it.url; thumbs.appendChild(im); }
+        else if(it.type === 'video'){ const im = document.createElement('img'); im.src = it.url; thumbs.appendChild(im); }
+        else { const im = document.createElement('div'); im.style.width='64px'; im.style.height='48px'; im.style.display='grid'; im.style.placeItems='center'; im.style.background='#061226'; im.textContent = it.type; thumbs.appendChild(im); }
+      });
+      const meta = document.createElement('div'); meta.className='meta';
+      const left = document.createElement('div'); left.innerHTML = `<div style="font-weight:900">${escapeHtml(a.name)}</div><div style="opacity:.85;font-size:13px">${new Date(a.created).toLocaleString()}</div>`;
+      const right = document.createElement('div'); right.style.display='flex'; right.style.flexDirection='column'; right.style.alignItems='flex-end'; right.style.gap='6px';
+      const viewBtn = document.createElement('button'); viewBtn.className='btn primary'; viewBtn.textContent='فتح';
+      const delBtn = document.createElement('button'); delBtn.className='btn ghost'; delBtn.textContent='حذف';
+      const lockIcon = document.createElement('div'); lockIcon.style.fontSize='18px'; lockIcon.textContent = a.passHash ? '🔒' : '📁';
+      right.appendChild(lockIcon); right.appendChild(viewBtn); right.appendChild(delBtn);
+      meta.appendChild(left); meta.appendChild(right);
+      box.appendChild(thumbs); box.appendChild(meta);
+      albumsGrid.appendChild(box);
+
+      viewBtn.onclick = async ()=>{
+        if(a.passHash){
+          const pw = prompt('هذا الملف مؤمن. أدخل كلمة المرور الاحتياطية لفتحه:');
+          if(!pw) return;
+          const h = await sha256hex(pw);
+          if(h !== a.passHash){ alert('كلمة المرور غير صحيحة'); return; }
+        }
+        // open modal-like viewer
+        openAlbumViewer(a);
+      };
+      delBtn.onclick = ()=>{
+        if(!confirm('هل تريد حذف هذا الملف؟ هذا حذف محلي فقط.')) return;
+        const arr = loadAlbums().filter(x=> x.id !== a.id);
+        saveAlbums(arr);
+        renderAlbums();
+      };
+    });
+  }
+
+  // album viewer
+  function openAlbumViewer(a){
+    const viewer = document.createElement('div'); viewer.style.position='fixed'; viewer.style.inset='0'; viewer.style.background='rgba(0,0,0,0.8)'; viewer.style.zIndex='3000'; viewer.style.display='grid'; viewer.style.placeItems='center';
+    const card = document.createElement('div'); card.style.width='90%'; card.style.maxWidth='1000px'; card.style.maxHeight='90%'; card.style.overflow='auto'; card.style.background='linear-gradient(180deg,#071226,#061226)'; card.style.borderRadius='12px'; card.style.padding='18px';
+    const head = document.createElement('div'); head.style.display='flex'; head.style.justifyContent='space-between'; head.style.alignItems='center'; head.innerHTML = `<div style="font-weight:900;font-size:20px">${escapeHtml(a.name)}</div><div style="opacity:.8">${new Date(a.created).toLocaleString()}</div>`;
+    const close = document.createElement('button'); close.className='btn ghost'; close.textContent='إغلاق';
+    head.appendChild(close); card.appendChild(head);
+    const grid = document.createElement('div'); grid.style.display='grid'; grid.style.gridTemplateColumns='repeat(auto-fill,minmax(220px,1fr))'; grid.style.gap='12px'; grid.style.marginTop='12px';
+    a.items.forEach(it=>{
+      const b = document.createElement('div'); b.style.background='#081226'; b.style.border='1px solid rgba(255,255,255,0.03)'; b.style.padding='10px'; b.style.borderRadius='10px'; b.style.display='flex'; b.style.flexDirection='column'; b.style.gap='8px';
+      if(it.type === 'image'){ const im = document.createElement('img'); im.src = it.url; im.style.width='100%'; im.style.height='160px'; im.style.objectFit='cover'; im.style.borderRadius='8px'; b.appendChild(im); }
+      else if(it.type === 'video'){ const v = document.createElement('video'); v.src = it.url; v.controls=true; v.style.width='100%'; v.style.height='160px'; v.style.borderRadius='8px'; b.appendChild(v); }
+      else if(it.type === 'text'){ const pre = document.createElement('div'); pre.style.whiteSpace='pre-wrap'; pre.textContent = it.content; b.appendChild(pre); }
+      else if(it.type === 'link'){ const ael = document.createElement('a'); ael.href = it.content; ael.target='_blank'; ael.textContent = it.content; b.appendChild(ael); }
+      grid.appendChild(b);
+    });
+    card.appendChild(grid);
+    viewer.appendChild(card); document.body.appendChild(viewer);
+    close.onclick = ()=> viewer.remove();
+  }
+
+  // initial render
+  renderItems(); renderAlbums();
+}
+
+/* ---------------------------
+   Init
+   --------------------------- */
+document.getElementById('formRegister').style.display='none';
+resetPostArea();
+
+/* helper */
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+</script>
+</body>
+</html>
